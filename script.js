@@ -2678,6 +2678,184 @@ function initAuthSystem() {
 }
 
 /**
+ * ========================================
+   Hero Enhancements (Countdown, Counter, Particles)
+ * ======================================== */
+
+// Countdown Timer - Set to June 15, 2026
+function initCountdown() {
+    const targetDate = new Date('2026-06-15T09:00:00+08:00').getTime();
+    
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = Math.max(0, targetDate - now);
+        
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        const daysEl = document.getElementById('countDays');
+        const hoursEl = document.getElementById('countHours');
+        const minutesEl = document.getElementById('countMinutes');
+        const secondsEl = document.getElementById('countSeconds');
+        
+        if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+        if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+        if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
+        if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+    
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+}
+
+// Animated Number Counter
+function initCounters() {
+    const counters = document.querySelectorAll('.stat-counter .stat-value[data-count]');
+    
+    const observerOptions = {
+        threshold: 0.5,
+        rootMargin: '0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+    
+    counters.forEach(counter => observer.observe(counter));
+}
+
+function animateCounter(element) {
+    const target = parseInt(element.dataset.count);
+    const prefix = element.dataset.prefix || '';
+    const suffix = element.dataset.suffix || '';
+    const duration = 2000;
+    const startTime = performance.now();
+    
+    function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+    }
+    
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = easeOutQuart(progress);
+        const current = Math.round(easedProgress * target);
+        
+        element.textContent = prefix + current.toLocaleString() + suffix;
+        
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+    
+    requestAnimationFrame(update);
+}
+
+// Floating Particles
+function initParticles() {
+    const container = document.getElementById('particles');
+    if (!container) return;
+    
+    const particleCount = window.innerWidth < 768 ? 15 : 30;
+    
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // Random position and size
+        const size = Math.random() * 4 + 2;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 8;
+        const duration = Math.random() * 12 + 8;
+        
+        particle.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            left: ${left}%;
+            bottom: -10px;
+            animation-delay: ${delay}s;
+            animation-duration: ${duration}s;
+            opacity: ${Math.random() * 0.5 + 0.1};
+        `;
+        
+        container.appendChild(particle);
+    }
+}
+
+/**
+ * ========================================
+   Dark Mode Toggle
+ * ======================================== */
+
+function initDarkMode() {
+    // Create toggle button in header
+    const headerActions = document.querySelector('.header-actions');
+    if (!headerActions) return;
+    
+    // Check saved preference
+    const isDark = localStorage.getItem('epic_dark_mode') === 'true';
+    if (isDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    
+    // Create theme toggle button
+    const themeBtn = document.createElement('button');
+    themeBtn.className = 'theme-toggle';
+    themeBtn.id = 'themeToggle';
+    themeBtn.innerHTML = isDark 
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 2 9 9 0 01-11.21-2z"/><path d="M12 3v1m0 16v1"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    themeBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    themeBtn.setAttribute('aria-label', 'Toggle dark mode');
+    
+    // Insert before language button
+    const langBtn = headerActions.querySelector('.lang-btn') || headerActions.querySelector('button:first-child');
+    headerActions.insertBefore(themeBtn, langBtn);
+    
+    themeBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('epic_dark_mode', newTheme === 'dark' ? 'true' : 'false');
+        
+        // Update icon
+        themeBtn.innerHTML = newTheme === 'dark'
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 2 9 9 0 01-11.21-2z"/><path d="M12 3v1m0 16v1"/></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+        themeBtn.title = newTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        
+        showToast(newTheme === 'dark' ? '🌙 Dark mode enabled' : '☀️ Light mode enabled');
+    });
+}
+
+// Add dark mode CSS variables
+const darkModeCSS = document.createElement('style');
+darkModeCSS.textContent = `
+    [data-theme="dark"] { --black: #f5f5f5; --white: #0a0a0a; --gray: #1a1a1a; --gray-dark: #2a2a2a; --white-88: #cccccc; --white-64: #999999; --white-40: #666666; --accent: #22c55e; }
+    .theme-toggle { background: none; border: 2px solid var(--gray-dark); border-radius: 99px; padding: 8px 14px; cursor: pointer; color: var(--white-88); display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; font-family: var(--font); }
+    .theme-toggle:hover { border-color: var(--white-40); color: var(--white); transform: scale(1.05); }
+`;
+document.head.appendChild(darkModeCSS);
+
+/**
+ * Initialize all enhancements
+ */
+function initEnhancements() {
+    initCountdown();
+    initCounters();
+    initParticles();
+    initDarkMode();
+}
+
+/**
  * Toast notification
  */
 function showToast(message) {
@@ -2717,3 +2895,201 @@ function showToast(message) {
         setTimeout(() => toast.remove(), 300);
     }, 2500);
 }
+
+// ========================================
+// Enhanced Features: Countdown, Counter, Particles, Dark Mode, Scroll Reveal
+// ========================================
+
+/**
+ * Countdown Timer - Registration deadline countdown
+ */
+function initCountdown() {
+    const targetDate = new Date('2026-06-15T09:00:00+08:00').getTime();
+    
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+        
+        if (distance < 0) {
+            document.getElementById('countDays').textContent = '00';
+            document.getElementById('countHours').textContent = '00';
+            document.getElementById('countMinutes').textContent = '00';
+            document.getElementById('countSeconds').textContent = '00';
+            return;
+        }
+        
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        document.getElementById('countDays').textContent = String(days).padStart(2, '0');
+        document.getElementById('countHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('countMinutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('countSeconds').textContent = String(seconds).padStart(2, '0');
+    }
+    
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+}
+
+/**
+ * Animated Counter - Numbers count up when visible
+ */
+function initCounters() {
+    const counters = document.querySelectorAll('.stat-counter .stat-value');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseInt(el.dataset.count);
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+                }, 16);
+                
+                observer.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    counters.forEach(counter => observer.observe(counter));
+}
+
+/**
+ * Floating Particles in Hero
+ */
+function initParticles() {
+    const container = document.getElementById('particles');
+    if (!container) return;
+    
+    for (let i = 0; i < 25; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        particle.style.animationDelay = (Math.random() * 5) + 's';
+        particle.style.width = (Math.random() * 4 + 2) + 'px';
+        particle.style.height = particle.style.width;
+        container.appendChild(particle);
+    }
+}
+
+/**
+ * Dark Mode Toggle
+ */
+function initDarkMode() {
+    const savedTheme = localStorage.getItem('epic-theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    
+    // Create and insert theme toggle button next to lang toggle
+    const headerActions = document.querySelector('.header-actions');
+    if (!headerActions) return;
+    
+    const themeBtn = document.createElement('button');
+    themeBtn.className = 'theme-toggle';
+    themeBtn.id = 'themeToggle';
+    themeBtn.innerHTML = `
+        <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1111.21 21 9 0 01-11.21-2.79"/>
+            <path d="M12 3v1m0 16v1"/>
+        </svg>
+        <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.78" y2="5.78"/><line x1="18.22" y1="18.22" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+    `;
+    
+    headerActions.insertBefore(themeBtn, headerActions.firstChild);
+    
+    themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('epic-theme', next);
+    });
+}
+
+/**
+ * Scroll Reveal Animation - Elements fade in as user scrolls
+ */
+function initScrollReveal() {
+    const revealElements = document.querySelectorAll(
+        '.why-card, .resource-card, .prize-card, .mentor-card, .timeline-item, .faq-item, .team-card, .section-header'
+    );
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+    
+    revealElements.forEach(el => observer.observe(el));
+}
+
+/**
+ * Smooth scroll for anchor links
+ */
+function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            if (href === '#' || href === '#register') return; // Let auth system handle #register
+            
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+}
+
+/**
+ * Mobile Menu Toggle
+ */
+function initMobileMenu() {
+    const menuToggle = document.getElementById('menuToggle');
+    const nav = document.querySelector('.header-nav');
+    
+    if (!menuToggle || !nav) return;
+    
+    menuToggle.addEventListener('click', () => {
+        nav.classList.toggle('active');
+        menuToggle.classList.toggle('active');
+    });
+    
+    // Close mobile menu on link click
+    nav.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            nav.classList.remove('active');
+            menuToggle.classList.remove('active');
+        });
+    });
+}
+
+// Initialize all enhanced features
+document.addEventListener('DOMContentLoaded', () => {
+    initCountdown();
+    initCounters();
+    initParticles();
+    initDarkMode();
+    initScrollReveal();
+    initSmoothScroll();
+    initMobileMenu();
+});

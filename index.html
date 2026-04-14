@@ -23,6 +23,10 @@
                 <a href="#sponsors" class="nav-link">Sponsors</a>
             </nav>
             <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 21 9 0 01-11.21-2.79"/><path d="M12 3v1m0 16v1"/></svg>
+                    <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.78" y2="5.78"/><line x1="18.22" y1="18.22" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                </button>
                 <button class="lang-toggle" id="langToggle">
                     <span class="lang-text">EN</span>
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -44,6 +48,8 @@
             <div class="grid-overlay"></div>
             <div class="gradient-orb orb-1"></div>
             <div class="gradient-orb orb-2"></div>
+            <!-- Floating particles -->
+            <div class="particles" id="particles"></div>
         </div>
         <div class="hero-content">
             <div class="hero-badge">
@@ -59,15 +65,17 @@
                 Get mentorship from top VCs, access to $50K+ in AI credits, 
                 and compete for $100K in prizes.
             </p>
+            
+            <!-- Live Counter Stats -->
             <div class="hero-stats">
-                <div class="stat">
-                    <span class="stat-value">$100K</span>
+                <div class="stat stat-counter">
+                    <span class="stat-value" data-count="100000" data-prefix="$" data-suffix="">$0</span>
                     <span class="stat-label">Prize Pool</span>
                 </div>
                 <div class="stat-divider"></div>
-                <div class="stat">
-                    <span class="stat-value">200+</span>
-                    <span class="stat-label">Founders</span>
+                <div class="stat stat-counter">
+                    <span class="stat-value" data-count="1247" data-prefix="" data-suffix="+">0+</span>
+                    <span class="stat-label">Registered</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat">
@@ -75,8 +83,35 @@
                     <span class="stat-label">To Launch</span>
                 </div>
             </div>
+
+            <!-- Countdown Timer -->
+            <div class="countdown-container">
+                <div class="countdown-label">⏰ Registration closes in:</div>
+                <div class="countdown-timer" id="countdownTimer">
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="countDays">00</span>
+                        <span class="countdown-label">Days</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="countHours">00</span>
+                        <span class="countdown-label">Hrs</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="countMinutes">00</span>
+                        <span class="countdown-label">Min</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="countSeconds">00</span>
+                        <span class="countdown-label">Sec</span>
+                    </div>
+                </div>
+            </div>
+            
             <div class="hero-cta">
-                <a href="#register" class="btn btn-large btn-primary">Register for Hackathon</a>
+                <a href="#register" class="btn btn-large btn-primary btn-glow">Register for Hackathon</a>
                 <a href="#team" class="btn btn-large btn-secondary">Find Teammates</a>
             </div>
             <div class="hero-info">
@@ -85,7 +120,7 @@
                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
                         <circle cx="12" cy="10" r="3"/>
                     </svg>
-                    <span>Singapore</span>
+                    <span>Singapore · Marina Bay Sands</span>
                 </div>
                 <div class="info-item">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -140,6 +175,194 @@
                 <span class="marquee-dot"></span>
                 <span class="marquee-item">Vercel</span>
                 <span class="marquee-dot"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why EPIC Section (About) -->
+    <section class="section" id="why-epic">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-eyebrow">Why EPIC?</span>
+                <h2 class="section-title">More Than a Hackathon</h2>
+                <p class="section-description">We're building the future of AI entrepreneurship — one product at a time.</p>
+            </div>
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h6v7m5 3l9-9h-6v-7"/></svg>
+                    </div>
+                    <h3>Build Real Products</h3>
+                    <p>Not just demos — ship production-ready AI applications in 48 hours with real users and revenue potential.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    </div>
+                    <h3>Find Your Co-founders</h3>
+                    <p>Our AI-powered matching connects you with complementary skills. The perfect team is one click away.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01M12 8h.01"/></svg>
+                    </div>
+                    <h3>Mentorship That Matters</h3>
+                    <p>1:1 sessions with partners from a16z, Sequoia, and YC alumni who've been there.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7l-8-4-8 4m8 0v6m-8-6l8 4 8-4"/></svg>
+                    </div>
+                    <h3>$50K+ in Resources</h3>
+                    <p>Free API credits from OpenAI, Anthropic, Google, and cloud credits to launch without limits.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <h3>Funding Opportunities</h3>
+                    <p>The top teams get direct investment offers and introductions to our VC network.</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stats-bar-item">
+                    <strong>500+</strong>
+                    <span>Applications Expected</span>
+                </div>
+                <div class="stats-bar-item">
+                    <strong>50+</strong>
+                    <span>Countries</span>
+                </div>
+                <div class="stats-bar-item">
+                    <strong>30+</strong>
+                    <span>Mentors</span>
+                </div>
+                <div class="stats-bar-item">
+                    <strong>$100K</strong>
+                    <span>In Prizes</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section class="section section-dark" id="schedule">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-eyebrow">Schedule</span>
+                <h2 class="section-title">48 Hours of Innovation</h2>
+                <p class="section-description">Three days of building, learning, and launching your AI startup.</p>
+            </div>
+            
+            <div class="timeline">
+                <!-- Day 1 -->
+                <div class="timeline-day">
+                    <div class="timeline-marker">
+                        <span class="timeline-date">Day 1</span>
+                        <span class="timeline-dayname">Friday, June 15</span>
+                    </div>
+                    <div class="timeline-events">
+                        <div class="timeline-event">
+                            <div class="event-time">09:00 - 10:00</div>
+                            <div class="event-content">
+                                <h4>🎉 Opening Ceremony & Keynote</h4>
+                                <p>Welcome remarks, event overview, and keynote from AI industry leader. Networking breakfast served.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">10:30 - 12:30</div>
+                            <div class="event-content">
+                                <h4>💡 Team Formation & Ideation</h4>
+                                <p>Finalize your teams, brainstorm ideas with mentors, and start planning your MVP scope.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">13:00 - 18:00</div>
+                            <div class="event-content">
+                                <h4>🚀 Hack Begins! Build Sprint 1</h4>
+                                <p>Start coding! Mentors available for office hours. Lunch and dinner provided. Snacks & beverages all day.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">19:00 - 21:00</div>
+                            <div class="event-content">
+                                <h4>🌙 After-Hours: Workshop Track</h4>
+                                <p>Optional workshops on LLM fine-tuning, prompt engineering, and AI product design patterns.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 2 -->
+                <div class="timeline-day">
+                    <div class="timeline-marker">
+                        <span class="timeline-date">Day 2</span>
+                        <span class="timeline-dayname">Saturday, June 16</span>
+                    </div>
+                    <div class="timeline-events">
+                        <div class="timeline-event">
+                            <div class="event-time">09:00 - 18:00</div>
+                            <div class="event-content">
+                                <h4>⚡ Build Sprint 2 - Core Development</h4>
+                                <p>Main development day. Midpoint check-ins with mentors at 12:00 and 15:00. Demo preparation guidance.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">18:30 - 20:00</div>
+                            <div class="event-content">
+                                <h4>🎤 Lightning Talks & Panel</h4>
+                                <p>5-minute talks from founders who built successful AI companies. Q&A panel with VCs and judges.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">20:00 - 23:59</div>
+                            <div class="event-content">
+                                <h4>🌙 Final Push - Late Night Hacking</h4>
+                                <p>Pizza, energy drinks, and music. Finish your demo and prepare your pitch deck.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 3 -->
+                <div class="timeline-day">
+                    <div class="timeline-marker">
+                        <span class="timeline-date">Day 3</span>
+                        <span class="timeline-dayname">Sunday, June 17</span>
+                    </div>
+                    <div class="timeline-events">
+                        <div class="timeline-event">
+                            <div class="event-time">09:00 - 11:00</div>
+                            <div class="event-content">
+                                <h4>🎬 Final Prep & Rehearsals</h4>
+                                <p>Last-minute fixes, practice your demo, and rehearse the 3-minute pitch.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">11:00 - 14:00</div>
+                            <div class="event-content">
+                                <h4>🏆 DEMO DAY - Presentations</h4>
+                                <p>Each team gets 3 minutes to present + 2 min Q&A. Judges evaluate based on innovation, execution, and market fit.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event">
+                            <div class="event-time">14:30 - 16:00</div>
+                            <div class="event-content">
+                                <h4>🤝 Networking & Exhibition</h4>
+                                <p>Demo booths open to public. Meet investors, sponsors, and the broader tech community.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-event timeline-event-final">
+                            <div class="event-time">17:00 - 18:30</div>
+                            <div class="event-content">
+                                <h4>🏅 Awards Ceremony & Closing</h4>
+                                <p>Winners announced, prizes awarded, group photo, and celebration party!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -574,6 +797,313 @@
                         <li>Vercel credits</li>
                     </ul>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sponsors Section -->
+    <section class="section" id="sponsors">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-eyebrow">Sponsors & Partners</span>
+                <h2 class="section-title">Powered By Industry Leaders</h2>
+                <p class="section-description">Backed by the best in AI, cloud, and venture capital.</p>
+            </div>
+
+            <!-- Sponsor Tiers -->
+            <div class="sponsors-tiers">
+                <!-- Platinum -->
+                <div class="sponsor-tier sponsor-platinum">
+                    <span class="tier-label">Platinum</span>
+                    <div class="sponsor-logos">
+                        <div class="sponsor-logo platinum-logo">
+                            <svg viewBox="0 0 120 40" fill="currentColor"><text x="10" y="28" font-size="20" font-weight="700" font-family="system-ui">OpenAI</text></svg>
+                        </div>
+                        <div class="sponsor-logo platinum-logo">
+                            <svg viewBox="0 0 140 40" fill="currentColor"><text x="5" y="28" font-size="18" font-weight="700" font-family="system-ui">Google Cloud</text></svg>
+                        </div>
+                        <div class="sponsor-logo platinum-logo">
+                            <svg viewBox="0 0 100 40" fill="currentColor"><text x="15" y="28" font-size="18" font-weight="700" font-family="system-ui">AWS</text></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gold -->
+                <div class="sponsor-tier sponsor-gold">
+                    <span class="tier-label">Gold</span>
+                    <div class="sponsor-logos">
+                        <div class="sponsor-logo gold-logo">
+                            <svg viewBox="0 0 110 40" fill="currentColor"><text x="8" y="28" font-size="16" font-weight="600" font-family="system-ui">Anthropic</text></svg>
+                        </div>
+                        <div class="sponsor-logo gold-logo">
+                            <svg viewBox="0 0 100 40" fill="currentColor"><text x="12" y="28" font-size="16" font-weight="600" font-family="system-ui">NVIDIA</text></svg>
+                        </div>
+                        <div class="sponsor-logo gold-logo">
+                            <svg viewBox="0 0 90 40" fill="currentColor"><text x="8" y="28" font-size="16" font-weight="600" font-family="system-ui">Stripe</text></svg>
+                        </div>
+                        <div class="sponsor-logo gold-logo">
+                            <svg viewBox="0 0 80 40" fill="currentColor"><text x="8" y="28" font-size="14" font-weight="600" font-family="system-ui">Vercel</text></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Silver -->
+                <div class="sponsor-tier sponsor-silver">
+                    <span class="tier-label">Silver</span>
+                    <div class="sponsor-logos">
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 80 36" fill="currentColor"><text x="4" y="24" font-size="13" font-weight="500" font-family="system-ui">Firebase</text></svg></div>
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 70 36" fill="currentColor"><text x="4" y="24" font-size="13" font-weight="500" font-family="system-ui">Supabase</text></svg></div>
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 60 36" fill="currentColor"><text x="3" y="24" font-size="13" font-weight="500" font-family="system-ui">Railway</text></svg></div>
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 50 36" fill="currentColor"><text x="1" y="24" font-size="13" font-weight="500" font-family="system-ui">Clerk</text></svg></div>
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 55 36" fill="currentColor"><text x="2" y="24" font-size="13" font-weight="500" font-family="system-ui">Resend</text></svg></div>
+                        <div class="sponsor-logo silver-logo"><svg viewBox="0 0 65 36" fill="currentColor"><text x="2" y="24" font-size="13" font-weight="500" font-family="system-ui">LangChain</text></svg></div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="sponsor-cta">Interested in sponsoring? <a href="mailto:sponsor@epicconnector.ai">Contact us</a> for partnership opportunities.</p>
+        </div>
+    </section>
+
+    <!-- Mentors Section -->
+    <section class="section section-dark" id="mentors">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-eyebrow">Mentors</span>
+                <h2 class="section-title">Learn From The Best</h2>
+                <p class="section-description">World-class mentors ready to guide your journey.</p>
+            </div>
+            
+            <div class="mentors-grid">
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor1&backgroundColor=b6e3f4" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>Sarah Chen</h4>
+                        <span class="mentor-role">Partner @ a16z</span>
+                        <p class="mentor-bio">Ex-Google AI lead. Invested in 30+ AI startups. Specializes in LLM applications and go-to-market strategy.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">AI/ML</span>
+                            <span class="tag tag-small">B2B SaaS</span>
+                            <span class="tag tag-small">Fundraising</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor2&background=ffdfbf" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>James Wong</h4>
+                        <span class="mentor-role">Partner @ Sequoia</span>
+                        <p class="mentor-bio">Built and sold two AI companies. Deep expertise in computer vision and generative AI for enterprise.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">Computer Vision</span>
+                            <span class="tag tag-small">GenAI</span>
+                            <span class="tag tag-small">Enterprise</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor3&background=c0aede" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>Priya Sharma</h4>
+                        <span class="mentor-role">YC Partner (W23)</span>
+                        <p class="mentor-bio">3x YC founder. Built products used by millions. Expert in product-market fit and rapid iteration.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">Product</span>
+                            <span class="tag tag-small">Growth</span>
+                            <span class="tag tag-small">YC</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor4&background=d1d4f9" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>Alex Kim</h4>
+                        <span class="mentor-role">CTO @ OpenAI (Alumni)</span>
+                        <p class="mentor-bio">Former OpenAI technical staff. Published researcher on transformer architectures and RLHF.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">LLMs</span>
+                            <span class="tag tag-small">Research</span>
+                            <span class="tag tag-small">OpenAI</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor5&background=ffd5dc" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>Maria Garcia</h4>
+                        <span class="mentor-role">Founder @ DevTools.ai ($50M exit)</span>
+                        <p class="mentor-bio">Serial entrepreneur with $200M+ in funding raised. Expert in developer tools and platform businesses.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">DevTools</span>
+                            <span class="tag tag-small">Platform</span>
+                            <span class="tag tag-small">Fundraising</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mentor-card">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mentor6&background=e0e7fa" alt="Mentor" class="mentor-avatar">
+                    <div class="mentor-info">
+                        <h4>David Park</h4>
+                        <span class="mentor-role">Head of AI @ Stripe</span>
+                        <p class="mentor-bio">Led Stripe's ML infrastructure team. Expert in production ML systems at scale.</p>
+                        <div class="mentor-tags">
+                            <span class="tag tag-small">ML Infra</span>
+                            <span class="tag tag-small">Fintech</span>
+                            <span class="tag tag-small">Scale</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section" id="faq">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-eyebrow">FAQ</span>
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-description">Everything you need to know before you register.</p>
+            </div>
+            
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary class="faq-question">
+                        <span>Who can participate?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>Anyone aged 18+ can participate! We welcome:</p>
+                        <ul>
+                            <li><strong>Developers & Engineers</strong> — Full-stack, frontend, backend, mobile, ML/AI engineers</li>
+                            <li><strong>Designers</strong> — UI/UX, product designers, graphic designers</li>
+                            <li><strong>Product Managers</strong> — PMs, program managers, project leads</li>
+                            <li><strong>Business & Marketing</strong> — Growth hackers, marketers, business developers</li>
+                            <li><strong>Students</strong> — University students with any background</li>
+                        </ul>
+                        <p>No prior hackathon experience required. Solo participants welcome — we'll help you find a team!</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>How do teams work?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>Teams should have <strong>2-5 members</strong>. You can:</p>
+                        <ol>
+                            <li><strong>Come as a team</strong> — Register together and skip matching</li>
+                            <li><strong>Find teammates</strong> — Use our AI-powered Team Matching system to find complementary skills</li>
+                            <li><strong>Join an existing team</strong> — Browse open teams looking for members</li>
+                        </ol>
+                        <p>We recommend balanced teams with at least one developer, one designer, and one business-minded person.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>What should I build?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>The sky's the limit! Popular categories include:</p>
+                        <ul>
+                            <li>🤖 AI Agents & Assistants (chatbots, automation tools)</li>
+                            <li>🎨 Generative AI Applications (image/video/text generation)</li>
+                            <li>📊 AI Analytics & Data Intelligence platforms</li>
+                            <li>💰 Fintech & DeFi tools powered by AI</li>
+                            <li>🏥 Developer Tools & Infrastructure</li>
+                            <li>🎮 AI in Gaming & Entertainment</li>
+                            <li>🏥 Healthcare & Biotech AI solutions</li>
+                        </ul>
+                        <p>We judge on <strong>innovation, execution quality, market potential, and presentation</strong> — not just the idea.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>What resources are provided?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>Every participant gets access to:</p>
+                        <ul>
+                            <li><strong>$50K+ in API credits</strong> — OpenAI GPT-4, Anthropic Claude, Google Gemini, Stability AI</li>
+                            <li><strong>Cloud credits</strong> — AWS ($5K), Google Cloud ($5K), Azure ($3K), Vercel ($2K)</li>
+                            <li><strong>Free meals & beverages</strong> — All meals catered during the event</li>
+                            <li><strong>Workspace & WiFi</strong> — Fast internet, power strips, comfortable seating</li>
+                            <li><strong>Swag bag</strong> — Branded merchandise and goodies</li>
+                        </ul>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>Do I need to bring my own laptop?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>Yes! Bring your laptop with charger. We recommend:</p>
+                        <ul>
+                            <li>At least 8GB RAM (16GB+ preferred)</li>
+                            <li>Full battery + charger</li>
+                            <li>Development environment pre-installed (VS Code, Docker, etc.)</li>
+                            <li>Power strip / extension cord (outlets may be limited)</li>
+                        </ul>
+                        <p>Limited loaner laptops available upon request.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>Who owns my code/IP?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p><strong>You retain full ownership of everything you build!</strong></p>
+                        <p>EPIC does not claim any IP rights to projects created during the hackathon. Your code, ideas, and business are 100% yours.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>Is it free to participate?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p><strong>Yes, participation is completely free!</strong></p>
+                        <p>We cover all meals, venue costs, and provide free credits. You only need to arrange your own travel and accommodation if coming from outside Singapore.</p>
+                        <p>Limited travel stipends available for international participants — apply during registration.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>What if I can't make it after registering?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>No worries! We offer <strong>full refunds up to 7 days before the event</strong>. Just email us and we'll process your cancellation quickly.</p>
+                    <p>Spots are limited, so please register early if you're committed.</p>
+                    </div>
+                </details>
+                
+                <details class="faq-item">
+                    <summary class="faq-question">
+                        <span>How are winners judged?</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 9"/></svg>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>Judges evaluate on 4 criteria (each worth 25%):</p>
+                        <ol>
+                            <li><strong>Innovation</strong> — How original and creative is your solution?</li>
+                            <li><strong>Execution</strong> — How well-built and functional is the demo?</li>
+                            <li><strong>Market Potential</strong> — Is there real demand? Can this become a business?</li>
+                            <li><strong>Presentation</strong> — How compelling is your pitch and demo delivery?</li>
+                        </ol>
+                    </div>
+                </details>
             </div>
         </div>
     </section>
