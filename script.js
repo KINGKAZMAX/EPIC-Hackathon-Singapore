@@ -2128,9 +2128,553 @@ document.querySelectorAll('.btn').forEach(btn => {
 
 // Initialize smart matching when DOM is ready
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSmartMatching);
+    document.addEventListener('DOMContentLoaded', () => {
+        initSmartMatching();
+        initAuthSystem();
+    });
 } else {
     initSmartMatching();
+    initAuthSystem();
+}
+
+/**
+ * ========================================
+ * Authentication System (Login/Register)
+ * ========================================
+ */
+
+class AuthSystem {
+    constructor() {
+        this.storageKey = 'epic_user';
+        this.usersKey = 'epic_users';
+        this.currentUser = null;
+        
+        // DOM Elements
+        this.modalOverlay = document.getElementById('authModalOverlay');
+        this.modal = document.getElementById('authModal');
+        this.closeBtn = document.getElementById('authClose');
+        
+        // Forms
+        this.loginForm = document.getElementById('loginForm');
+        this.registerForm = document.getElementById('registerForm');
+        this.forgotForm = document.getElementById('forgotForm');
+        this.successState = document.getElementById('successState');
+        
+        // Form Elements
+        this.loginFormElement = document.getElementById('loginFormElement');
+        this.registerFormElement = document.getElementById('registerFormElement');
+        this.forgotFormElement = document.getElementById('forgotFormElement');
+        
+        // User Menu (logged in state)
+        this.userMenu = document.getElementById('userMenu');
+        this.userAvatarBtn = document.getElementById('userAvatarBtn');
+        this.userDropdown = document.getElementById('userDropdown');
+        this.userAvatarImg = document.getElementById('userAvatarImg');
+        this.userNameDisplay = document.getElementById('userNameDisplay');
+        this.dropdownUserName = document.getElementById('dropdownUserName');
+        this.dropdownUserEmail = document.getElementById('dropdownUserEmail');
+        
+        // Header actions (to hide/show)
+        this.headerActions = document.querySelector('.header-actions');
+        this.registerBtns = document.querySelectorAll('[href="#register"]');
+        
+        this.init();
+    }
+    
+    init() {
+        // Check if user is already logged in
+        const savedUser = localStorage.getItem(this.storageKey);
+        if (savedUser) {
+            try {
+                this.currentUser = JSON.parse(savedUser);
+                this.showLoggedInState();
+            } catch(e) {
+                localStorage.removeItem(this.storageKey);
+            }
+        }
+        
+        this.bindEvents();
+    }
+    
+    bindEvents() {
+        // Open modal from Register buttons
+        this.registerBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.openModal('login');
+            });
+        });
+        
+        // Close modal
+        this.closeBtn?.addEventListener('click', () => this.closeModal());
+        this.modalOverlay?.addEventListener('click', (e) => {
+            if (e.target === this.modalOverlay) this.closeModal();
+        });
+        
+        // ESC key to close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.modalOverlay?.classList.contains('active')) {
+                this.closeModal();
+            }
+        });
+        
+        // Form switching
+        document.getElementById('showRegister')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchForm('register');
+        });
+        document.getElementById('showLogin')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchForm('login');
+        });
+        document.getElementById('showForgotPassword')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchForm('forgot');
+        });
+        document.getElementById('showLoginFromForgot')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchForm('login');
+        });
+        
+        // Login form submission
+        this.loginFormElement?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleLogin();
+        });
+        
+        // Register form submission
+        this.registerFormElement?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleRegister();
+        });
+        
+        // Forgot password form submission
+        this.forgotFormElement?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleForgotPassword();
+        });
+        
+        // Social login buttons (demo)
+        document.getElementById('githubLogin')?.addEventListener('click', () => this.handleSocialLogin('GitHub'));
+        document.getElementById('googleLogin')?.addEventListener('click', () => this.handleSocialLogin('Google'));
+        document.getElementById('githubRegister')?.addEventListener('click', () => this.handleSocialLogin('GitHub'));
+        document.getElementById('googleRegister')?.addEventListener('click', () => this.handleSocialLogin('Google'));
+        
+        // Success state button
+        document.getElementById('goToDashboard')?.addEventListener('click', () => {
+            this.closeModal();
+        });
+        
+        // User menu interactions
+        this.userAvatarBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleUserDropdown();
+        });
+        
+        // Close dropdown on outside click
+        document.addEventListener('click', () => {
+            this.userDropdown?.classList.remove('active');
+        });
+        
+        // Logout
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.handleLogout();
+        });
+        
+        // User menu items (prevent default)
+        document.querySelectorAll('.user-menu-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const action = item.id;
+                this.handleMenuAction(action);
+            });
+        });
+    }
+    
+    openModal(formType = 'login') {
+        this.modalOverlay?.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        this.switchForm(formType);
+        this.clearErrors();
+        
+        // Animation
+        setTimeout(() => {
+            const firstInput = this.modal?.querySelector('input:not([type="checkbox"])');
+            firstInput?.focus();
+        }, 300);
+    }
+    
+    closeModal() {
+        this.modalOverlay?.classList.remove('active');
+        document.body.style.overflow = '';
+        this.userDropdown?.classList.remove('active');
+        
+        // Reset forms after animation
+        setTimeout(() => {
+            this.switchForm('login');
+            this.clearErrors();
+        }, 300);
+    }
+    
+    switchForm(formName) {
+        // Hide all forms
+        [this.loginForm, this.registerForm, this.forgotForm, this.successState].forEach(form => {
+            form?.classList.add('hidden');
+        });
+        
+        // Show requested form
+        switch(formName) {
+            case 'login':
+                this.loginForm?.classList.remove('hidden');
+                break;
+            case 'register':
+                this.registerForm?.classList.remove('hidden');
+                break;
+            case 'forgot':
+                this.forgotForm?.classList.remove('hidden');
+                break;
+            case 'success':
+                this.successState?.classList.remove('hidden');
+                break;
+        }
+    }
+    
+    clearErrors() {
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.textContent = '';
+            el.classList.remove('visible');
+        });
+        }
+    
+    showError(elementId, message) {
+        const errorEl = document.getElementById(elementId);
+        if (errorEl) {
+            errorEl.textContent = message;
+            errorEl.classList.add('visible');
+        }
+    }
+    
+    validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+    
+    handleLogin() {
+        this.clearErrors();
+        
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        let isValid = true;
+        
+        // Validate email
+        if (!email) {
+            this.showError('loginEmailError', 'Email is required');
+            isValid = false;
+        } else if (!this.validateEmail(email)) {
+            this.showError('loginEmailError', 'Please enter a valid email address');
+            isValid = false;
+        }
+        
+        // Validate password
+        if (!password) {
+            this.showError('loginPasswordError', 'Password is required');
+            isValid = false;
+        } else if (password.length < 6) {
+            this.showError('loginPasswordError', 'Password must be at least 6 characters');
+            isValid = false;
+        }
+        
+        if (!isValid) return;
+        
+        // Check against stored users
+        const users = JSON.parse(localStorage.getItem(this.usersKey) || '[]');
+        const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        
+        if (user && user.password === password) {
+            // Successful login
+            this.currentUser = user;
+            localStorage.setItem(this.storageKey, JSON.stringify(user));
+            
+            // Show success state
+            this.switchForm('success');
+            
+            // Update UI after short delay
+            setTimeout(() => {
+                this.showLoggedInState();
+                this.closeModal();
+                showToast(`Welcome back, ${user.firstName || user.email}! 🎉`);
+            }, 1500);
+            
+        } else {
+            this.showError('loginEmailError', 'Invalid email or password. Try again or create an account.');
+        }
+    }
+    
+    handleRegister() {
+        this.clearErrors();
+        
+        const firstName = document.getElementById('regFirstName').value.trim();
+        const lastName = document.getElementById('regLastName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const role = document.getElementById('regRole').value;
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+        
+        let isValid = true;
+        
+        // Validate first name
+        if (!firstName) {
+            this.showError('regFirstNameError', 'First name is required');
+            isValid = false;
+        }
+        
+        // Validate last name
+        if (!lastName) {
+            this.showError('regLastNameError', 'Last name is required');
+            isValid = false;
+        }
+        
+        // Validate email
+        if (!email) {
+            this.showError('regEmailError', 'Email is required');
+            isValid = false;
+        } else if (!this.validateEmail(email)) {
+            this.showError('regEmailError', 'Please enter a valid email address');
+            isValid = false;
+        }
+        
+        // Validate role
+        if (!role) {
+            this.showError('regRoleError', 'Please select your role');
+            isValid = false;
+        }
+        
+        // Validate password
+        if (!password) {
+            this.showError('regPasswordError', 'Password is required');
+            isValid = false;
+        } else if (password.length < 6) {
+            this.showError('regPasswordError', 'Password must be at least 6 characters');
+            isValid = false;
+        }
+        
+        // Validate confirm password
+        if (!confirmPassword) {
+            this.showError('regConfirmPasswordError', 'Please confirm your password');
+            isValid = false;
+        } else if (password !== confirmPassword) {
+            this.showError('regConfirmPasswordError', 'Passwords do not match');
+            isValid = false;
+        }
+        
+        // Validate terms
+        if (!agreeTerms) {
+            this.showError('agreeTermsError', 'You must agree to the terms and conditions');
+            isValid = false;
+        }
+        
+        if (!isValid) return;
+        
+        // Check if email already exists
+        const users = JSON.parse(localStorage.getItem(this.usersKey) || '[]');
+        const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        
+        if (existingUser) {
+            this.showError('regEmailError', 'An account with this email already exists. Please sign in.');
+            return;
+        }
+        
+        // Create new user
+        const newUser = {
+            id: Date.now(),
+            firstName,
+            lastName,
+            email: email.toLowerCase(),
+            role,
+            password, // In production, this would be hashed
+            avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${firstName}${lastName}&backgroundColor=${this.getAvatarColor(role)}`,
+            createdAt: new Date().toISOString(),
+            status: 'active'
+        };
+        
+        // Save user
+        users.push(newUser);
+        localStorage.setItem(this.usersKey, JSON.stringify(users));
+        
+        // Auto login
+        this.currentUser = newUser;
+        localStorage.setItem(this.storageKey, JSON.stringify(newUser));
+        
+        // Show success
+        this.switchForm('success');
+        
+        setTimeout(() => {
+            this.showLoggedInState();
+            this.closeModal();
+            showToast(`Welcome to EPIC, ${firstName}! 🚀`);
+        }, 1500);
+    }
+    
+    handleForgotPassword() {
+        this.clearErrors();
+        
+        const email = document.getElementById('forgotEmail').value.trim();
+        
+        if (!email) {
+            this.showError('forgotEmailError', 'Email is required');
+            return;
+        }
+        
+        if (!this.validateEmail(email)) {
+            this.showError('forgotEmailError', 'Please enter a valid email address');
+            return;
+        }
+        
+        // Simulate sending reset email
+        const btn = this.forgotFormElement.querySelector('.auth-submit');
+        const originalText = btn.textContent;
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            this.switchForm('login');
+            showToast('If an account exists with that email, you will receive a reset link. 📧');
+        }, 1500);
+    }
+    
+    handleSocialLogin(provider) {
+        // Simulate social login (in production, this would use OAuth)
+        const socialUsers = {
+            'GitHub': {
+                firstName: 'GitHub',
+                lastName: 'User',
+                email: 'user@github.com',
+                role: 'developer',
+                avatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=github&backgroundColor=333333'
+            },
+            'Google': {
+                firstName: 'Google',
+                lastName: 'User',
+                email: 'user@gmail.com',
+                role: 'developer',
+                avatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=google&background=4285F4'
+            }
+        };
+        
+        const socialUser = socialUsers[provider];
+        if (!socialUser) return;
+        
+        // Check if user exists, otherwise create
+        let users = JSON.parse(localStorage.getItem(this.usersKey) || '[]');
+        let user = users.find(u => u.email === socialUser.email);
+        
+        if (!user) {
+            user = {
+                ...socialUser,
+                id: Date.now(),
+                password: 'social_login',
+                createdAt: new Date().toISOString(),
+                status: 'active'
+            };
+            users.push(user);
+            localStorage.setItem(this.usersKey, JSON.stringify(users));
+        }
+        
+        this.currentUser = user;
+        localStorage.setItem(this.storageKey, JSON.stringify(user));
+        
+        this.showLoggedInState();
+        this.closeModal();
+        showToast(`Signed in with ${provider}! 👋`);
+    }
+    
+    handleLogout() {
+        this.currentUser = null;
+        localStorage.removeItem(this.storageKey);
+        this.showLoggedOutState();
+        this.userDropdown?.classList.remove('active');
+        showToast('You have been signed out. See you next time! 👋');
+    }
+    
+    showLoggedInState() {
+        if (!this.currentUser) return;
+        
+        // Hide register buttons, show user menu
+        if (this.headerActions) {
+            this.headerActions.style.display = 'none';
+        }
+        if (this.userMenu) {
+            this.userMenu.classList.add('active');
+        }
+        
+        // Set user info
+        if (this.userAvatarImg) {
+            this.userAvatarImg.src = this.currentUser.avatar;
+        }
+        if (this.userNameDisplay) {
+            this.userNameDisplay.textContent = `${this.currentUser.firstName || ''} ${this.currentUser.lastName || ''}`.trim();
+        }
+        if (this.dropdownUserName) {
+            this.dropdownUserName.textContent = `${this.currentUser.firstName || ''} ${this.currentUser.lastName || ''}`.trim();
+        }
+        if (this.dropdownUserEmail) {
+            this.dropdownUserEmail.textContent = this.currentUser.email;
+        }
+    }
+    
+    showLoggedOutState() {
+        if (this.headerActions) {
+            this.headerActions.style.display = '';
+        }
+        if (this.userMenu) {
+            this.userMenu.classList.remove('active');
+        }
+    }
+    
+    toggleUserDropdown() {
+        this.userDropdown?.classList.toggle('active');
+    }
+    
+    handleMenuAction(action) {
+        this.userDropdown?.classList.remove('active');
+        
+        switch(action) {
+            case 'myProfileLink':
+                showToast('Profile page coming soon! 📝');
+                break;
+            case 'myTeamLink':
+                // Scroll to team section
+                this.closeModal();
+                document.querySelector('#team')?.scrollIntoView({ behavior: 'smooth' });
+                break;
+            case 'settingsLink':
+                showToast('Settings coming soon! ⚙️');
+                break;
+        }
+    }
+    
+    getAvatarColor(role) {
+        const colors = {
+            developer: 'b6e3f4',
+            designer: 'ffdfbf',
+            pm: 'ffd5dc',
+            business: 'd1d4f9',
+            student: 'c0aede',
+            other: 'e0e7fa'
+        };
+        return colors[role] || 'b6e3f4';
+    }
+}
+
+// Initialize auth system
+let authSystem;
+
+function initAuthSystem() {
+    authSystem = new AuthSystem();
 }
 
 /**
